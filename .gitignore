@@ -1,0 +1,20 @@
+# .deb Packages
+*.deb
+
+# Source packages
+*.dsc
+*.orig.tar.gz
+*.debian.tar.xz
+
+# Downloaded / extracted upstream release artifacts
+hl-linux-*/
+hl-linux-*.tar.gz
+hl-gen/
+hl-extras/
+/usr/
+/DEBIAN/
+/t/
+.hl_release_name
+
+.idea/*
+.DS_Store

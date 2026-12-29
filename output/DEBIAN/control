@@ -1,0 +1,21 @@
+Source: hl
+Section: utils
+Priority: optional
+Maintainer: Dario Griffo <dariogriffo@gmail.com>
+Homepage: https://github.com/pamburus/hl
+Package: hl
+Version: hl_VERSION-BUILD_VERSION~griffo
+Architecture: SUPPORTED_ARCHITECTURES
+Depends: libc6 (>= 2.18), libgcc-s1
+Recommends: less
+Description: fast log viewer for JSON and logfmt logs
+ hl turns structured logs (JSON or logfmt, one entry per line) into a clear,
+ colourised, human-readable view. It filters by level, time range, field
+ values or a query expression (status>=400 or duration>=15), sorts entries
+ from several files chronologically, follows growing files like tail -F, and
+ reads gzip, bzip2, xz and zstd compressed files directly. Large files are
+ processed in parallel and indexed, so it stays fast on gigabytes of logs.
+ .
+ The command is hl. The package includes the man page and shell completions
+ for bash, fish and zsh. Output goes through the pager set in HL_PAGER or
+ PAGER (less by default) when stdout is a terminal.

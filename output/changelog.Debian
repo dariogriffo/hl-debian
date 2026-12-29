@@ -1,0 +1,18 @@
+hl (FULL_VERSION) stable; urgency=low
+
+  ## v0.36.8 (2026-12-15)
+
+  - Align timestamps with combining Unicode literals.
+  - Preserve Unix seconds across display time zones.
+  - Preserve variable-width timestamps in expanded records.
+  - Strip ANSI escapes from timestamp formats.
+
+  ## v0.36.7 (2026-12-13)
+
+  - Hide nested level fields of every level variant.
+  - List themes in one column on narrow terminals.
+  - Read all decimal spellings of Unix timestamps.
+  - Reject overflowing version components.
+
+  The complete upstream changelog lives at
+  https://github.com/pamburus/hl/releases

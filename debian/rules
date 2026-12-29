@@ -1,0 +1,52 @@
+#!/usr/bin/make -f
+DEB_HOST_ARCH ?= $(shell dpkg-architecture -qDEB_HOST_ARCH)
+HL_VERSION := $(shell dpkg-parsechangelog -S Version | sed 's/[-~].*//')
+
+%:
+	dh $@
+
+override_dh_auto_configure:
+
+override_dh_auto_build:
+	@arch="$(DEB_HOST_ARCH)"; \
+	case "$$arch" in \
+		amd64)   HL_RELEASE="hl-linux-x86_64-gnu" ;; \
+		arm64)   HL_RELEASE="hl-linux-arm64-gnu" ;; \
+		*) echo "Unsupported architecture: $$arch"; exit 1 ;; \
+	esac; \
+	echo "Downloading $$HL_RELEASE for $(HL_VERSION)..."; \
+	wget -q "https://github.com/pamburus/hl/releases/download/v$(HL_VERSION)/$$HL_RELEASE.tar.gz"; \
+	mkdir -p "$$HL_RELEASE"; \
+	tar -xf "$$HL_RELEASE.tar.gz" -C "$$HL_RELEASE"; \
+	rm -f "$$HL_RELEASE.tar.gz"; \
+	[ -f "$$HL_RELEASE/hl" ] || { echo "Unexpected tarball layout: $$HL_RELEASE/hl not found"; exit 1; }; \
+	mkdir -p hl-extras; \
+	"$$HL_RELEASE/hl" --man-page > hl-extras/hl.1; \
+	"$$HL_RELEASE/hl" --shell-completions bash > hl-extras/hl.bash; \
+	"$$HL_RELEASE/hl" --shell-completions fish > hl-extras/hl.fish; \
+	"$$HL_RELEASE/hl" --shell-completions zsh > hl-extras/_hl; \
+	for f in hl.1 hl.bash hl.fish _hl; do [ -s "hl-extras/$$f" ] || { echo "hl-extras/$$f is empty"; exit 1; }; done; \
+	echo "$$HL_RELEASE" > .hl_release_name
+
+override_dh_auto_install:
+	@HL_RELEASE=$$(cat .hl_release_name); \
+	install -D -m 755 "$$HL_RELEASE/hl" debian/hl/usr/bin/hl; \
+	install -D -m 644 hl-extras/hl.1 debian/hl/usr/share/man/man1/hl.1; \
+	install -D -m 644 hl-extras/hl.bash debian/hl/usr/share/bash-completion/completions/hl; \
+	install -D -m 644 hl-extras/hl.fish debian/hl/usr/share/fish/vendor_completions.d/hl.fish; \
+	install -D -m 644 hl-extras/_hl debian/hl/usr/share/zsh/vendor-completions/_hl
+
+override_dh_auto_test:
+
+override_dh_auto_clean:
+	@if [ -f .hl_release_name ]; then \
+		HL_RELEASE=$$(cat .hl_release_name); \
+		rm -rf "$$HL_RELEASE" .hl_release_name || true; \
+	fi
+	rm -rf hl-extras
+
+override_dh_strip:
+
+override_dh_dwz:
+
+override_dh_shlibdeps:
